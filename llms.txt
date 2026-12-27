@@ -1,16 +1,15 @@
 # archunit-rules-pack
 
-> Ready ArchUnit rules for layered and clean architecture with one configuration object and a violation report in text and JSON Maven artifact `io.github.trysac:archunit-rules-pack`, Java package
-> `io.github.trysac.archunit_rules_pack`, MIT licensed, Java >= 21, standard library only.
+> Ready ArchUnit rules for layered and clean architecture, configured with package names, with a violation report in text and JSON. Maven artifact io.github.trysac:archunit-rules-pack, Java package io.github.trysac.archunit_rules_pack, MIT licensed, Java 21 or later, depends on ArchUnit only.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [README](README.md): problem, install, usage example, public API
 - [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
+- [Testing](docs/TESTING.md): test classes and fixtures
+- [Security](docs/SECURITY.md): threat model and limits
 
 ## Optional
 
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Project](docs/PROJECT.md): objective, scope and effort record

@@ -1,31 +1,34 @@
 # Architecture
 
-## Purpose
+`archunit-rules-pack` is a small library on top of ArchUnit's imported class model (`JavaClasses`). It uses only the Java standard library and ArchUnit.
 
-`io.github.trysac:archunit-rules-pack` is a small, dependency-free Java library: Ready ArchUnit rules for layered and clean architecture with one configuration object and a violation report in text and JSON
+## Public API
 
-## Shape
+| Type | Role |
+|---|---|
+| `LayerConfig`, `CleanConfig` | Validated package names of the layers or rings. |
+| `LayeredRules`, `CleanRules`, `CommonRules` | Factories that build rules and packs. |
+| `ArchitectureRule` | One named rule with an id, a description and `check(JavaClasses)`. |
+| `RulePack` | An ordered list of rules; `check` runs all of them. |
+| `ViolationReport` | Violations grouped by rule id, as text, as JSON or through `assertClean()`. |
+| `ArchRulesException`, `EmptyLayerException` | Typed errors with a stable `code()`. |
 
-```text
-caller code --> package io.github.trysac.archunit_rules_pack (src/main/java)
-                    |
-                    +-- final classes with static, pure functions; no I/O, no global mutable state
-                    +-- package-private helpers (optional)
-```
+## Design
 
-- **Public API**: every `public` class and member of the package. Package-private classes may
-  change without a major version.
-- **Errors**: invalid input throws an `IllegalArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`; null arguments throw `NullPointerException`.
-  The library never prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an `InputStream`, a `Reader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+- Rules walk `JavaClass.getDirectDependenciesFromSelf()` and report one violation per distinct pair of origin and target class.
+- A layer is a package name plus its sub-packages. Before a rule is evaluated, every layer it needs must match at least one class; otherwise `EmptyLayerException` is thrown.
+- Cycles are computed between the direct sub-packages of a root package. `Checks.components` finds groups of packages that reach each other; a test compares it with a transitive closure.
+- Field injection is detected by the simple name of the annotation (`Autowired`, `Inject`).
+- Violations are sorted, de-duplicated, capped at 1000 per rule, and their messages are shortened to 300 characters.
+- Reports and packs are immutable.
 
-## Quality contract
+## Limits and errors
 
-`scripts/Check.java` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+- Package names: 1 to 500 characters and valid Java package syntax; otherwise `ArchRulesException` with code `config.invalid`.
+- A pack holds at most 1000 rules; otherwise `pack.too-large`.
+- Exception messages are at most 200 characters.
+- There is no logging and no global state.
 
-## Decisions
+## Out of scope
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+A hexagonal preset (see the sister project u1327), code generation, other languages and an IDE plugin.

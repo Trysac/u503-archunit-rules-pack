@@ -3,32 +3,25 @@
 ## Running
 
 ```sh
-mvn test                  # JUnit 5 and jqwik tests, with a JaCoCo report in target/site/jacoco/
-java scripts/Check.java   # every gate, as CI and the factory run it
+mvn test
 ```
+
+## Test classes
+
+All test classes are in `src/test/java/io/github/trysac/archunit_rules_pack/`.
+
+- `ConfigTest`: package name validation (`Layer.of`), the matching of a package and its sub-packages, the config classes `LayerConfig` and `CleanConfig`, exception codes and message lengths, the simple-name helper, and the cycle algorithm `Checks.components`. It includes jqwik properties for the matcher and for the cycle algorithm compared with a transitive closure.
+- `ReportTest`: `RulePack` checks that every rule runs, `assertClean` with its summary, the text report grouping and singular and plural wording, the JSON key order and escaping, a jqwik round-trip property for JSON through a small test-only parser, message shortening, immutability of reports and packs, the pack size limit, and null input.
+- `RulesTest`: each rule against the fixture packages, the empty-layer error for missing packages, the cycle and field-injection rules, the violation cap, and a check that the README contains the usage example and that the example runs on a fixture package.
+
+## Fixtures
+
+Fixture packages are in `src/test/java/io/github/trysac/archunit_rules_pack/fixtures/`, one folder per scenario:
+
+- `layers/good`, `layers/bad`, `layers/mixed`: layered compliant, layered violating, and one web-to-persistence violation with two field injections.
+- `clean/good`, `clean/bad`: clean rings, compliant and violating. The `bad` package also contains a package cycle between entities and adapters.
 
 ## Policy
 
-- Line coverage of the library (measured by JaCoCo) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`assertThrows`) and their messages.
-- Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test class or method
-  with `@Tag("conformance")`; Surefire excludes the tag unless `scripts/Check.java` runs with
-  `FABRICA_CI=1`, while the lint gate always compiles it. The CI `conformance` job sets
-  `FABRICA_CI=1` and runs the full suite. Tools are installed by the optional
-  `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tests skip cleanly (`Assumptions.assumeTrue`) when their tool is missing.
-
-## Layout
-
-Tests live in `src/test/java/` in the library's package, one `*Test.java` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+- Tests use no network and no wall clock.
+- Each rule has one compliant fixture that gives no violation and one violating fixture that gives at least one.

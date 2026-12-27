@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `LayeredRules`, `CleanRules`, `CommonRules`, `RulePack` and `ViolationReport`: named ArchUnit rules for layered and clean architecture, configured with package names, with a violation report in text and JSON.
 - Initial project structure from the factory utility template.
